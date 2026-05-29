@@ -1,0 +1,74 @@
+<Project>
+
+  <PropertyGroup>
+    <BlazorWasmPublishDir>$(MSBuildProjectDirectory)\obj\blazor-wasm-publish\</BlazorWasmPublishDir>
+    <BlazorWasmProjectPath>$(MSBuildProjectDirectory)\..\Kanawanagasaki.LlmPlaysScreeps.Web\Kanawanagasaki.LlmPlaysScreeps.Web.csproj</BlazorWasmProjectPath>
+    <BlazorWasmResourcePrefix>BlazorWasm</BlazorWasmResourcePrefix>
+    <EnableDefaultEmbeddedResourceItems>true</EnableDefaultEmbeddedResourceItems>
+  </PropertyGroup>
+
+  <Target Name="PublishBlazorWasm"
+          BeforeTargets="PrepareForBuild"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+
+    <MakeDir Directories="$(BlazorWasmPublishDir)" />
+
+    <Message Importance="high"
+             Text="[BlazorWasmEmbed] Publishing Blazor WASM to: $(BlazorWasmPublishDir)" />
+
+    <MSBuild Projects="$(BlazorWasmProjectPath)"
+             Targets="Publish"
+             Properties="Configuration=$(Configuration);TargetFramework=net10.0;PublishDir=$(BlazorWasmPublishDir);SelfContained=true;RuntimeIdentifier=browser-wasm;PublishTrimmed=false;OutDir=$(BlazorWasmPublishDir)">
+    </MSBuild>
+
+    <Message Importance="high"
+             Text="[BlazorWasmEmbed] Blazor WASM publish complete." />
+
+  </Target>
+
+  <Target Name="EmbedBlazorWasmFiles"
+          AfterTargets="PublishBlazorWasm"
+          BeforeTargets="PrepareResources"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+
+    <ItemGroup>
+      <BlazorWasmPublishFiles Include="$(BlazorWasmPublishDir)wwwroot\**\*"
+                               Exclude="$(BlazorWasmPublishDir)**\*.pdb;
+                                        $(BlazorWasmPublishDir)**\*.xml;
+                                        $(BlazorWasmPublishDir)blazor.environment.json;
+                                        $(BlazorWasmPublishDir)service-worker-assets.js;
+                                        $(BlazorWasmPublishDir)service-worker.published.js;
+                                        $(BlazorWasmPublishDir)wwwroot\service-worker*.js;
+                                        $(BlazorWasmPublishDir)**\*.br;
+                                        $(BlazorWasmPublishDir)**\*.gz;
+                                        $(BlazorWasmPublishDir)web.config" />
+    </ItemGroup>
+
+    <Message Importance="high"
+             Text="[BlazorWasmEmbed] Embedding %(BlazorWasmPublishFiles.RecursiveDir)%(BlazorWasmPublishFiles.Filename)%(BlazorWasmPublishFiles.Extension)" />
+
+    <ItemGroup>
+      <BlazorWasmPublishFiles>
+        <ResourceRelativePath>%(RecursiveDir)%(Filename)%(Extension)</ResourceRelativePath>
+      </BlazorWasmPublishFiles>
+    </ItemGroup>
+
+    <ItemGroup>
+      <EmbeddedResource Include="@(BlazorWasmPublishFiles)"
+                        Condition="'%(BlazorWasmPublishFiles.Filename)' != ''">
+        <LogicalName>$(BlazorWasmResourcePrefix)/$([System.String]::Copy('%(ResourceRelativePath)').Replace('\', '/'))</LogicalName>
+      </EmbeddedResource>
+    </ItemGroup>
+
+    <Message Importance="high"
+             Text="[BlazorWasmEmbed] Embedded: %(EmbeddedResource.LogicalName)"
+             Condition="'%(EmbeddedResource.LogicalName)' != '' AND $([System.String]::new('%(EmbeddedResource.LogicalName)').StartsWith('BlazorWasm'))" />
+
+  </Target>
+
+  <Target Name="CleanBlazorWasmPublish"
+          AfterTargets="Clean">
+    <RemoveDir Directories="$(BlazorWasmPublishDir)" />
+  </Target>
+
+</Project>

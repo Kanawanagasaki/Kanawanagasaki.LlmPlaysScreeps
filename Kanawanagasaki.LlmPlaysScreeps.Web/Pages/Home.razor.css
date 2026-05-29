@@ -1,0 +1,13 @@
+﻿.meow {
+    animation: meow-anim 4s linear infinite;
+}
+
+@keyframes meow-anim {
+    0% {
+        rotate: 0deg;
+    }
+
+    100% {
+        rotate: 360deg;
+    }
+}

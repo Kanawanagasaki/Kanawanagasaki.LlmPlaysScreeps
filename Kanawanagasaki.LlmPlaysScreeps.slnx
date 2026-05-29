@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Kanawanagasaki.LlmPlaysScreeps.App/Kanawanagasaki.LlmPlaysScreeps.App.csproj" />
+  <Project Path="Kanawanagasaki.LlmPlaysScreeps.Web/Kanawanagasaki.LlmPlaysScreeps.Web.csproj" />
+</Solution>
